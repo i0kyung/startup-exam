@@ -197,6 +197,13 @@ b,strong{font-weight:700;color:var(--ink)}
 .qcard button.right{border-color:var(--ok)!important;background:var(--ok-l)}
 .qcard button.wrong{border-color:var(--no)!important;background:var(--no-l)}
 .qcard.answered button[data-a]{pointer-events:none}
+/* 오답 형광펜 */
+.mk{background:linear-gradient(transparent 45%,#FFE45C 45%,#FFE45C 92%,transparent 92%);border-radius:2px;padding:0 1px}
+.mk.bad{background:linear-gradient(transparent 45%,#FFC2DF 45%,#FFC2DF 92%,transparent 92%);text-decoration:line-through;text-decoration-color:var(--no);text-decoration-thickness:2px}
+.mk.good{background:linear-gradient(transparent 45%,#BFF0DE 45%,#BFF0DE 92%,transparent 92%)}
+.fx{display:inline-block;font-size:12px;line-height:1.3;font-weight:700;color:var(--pink-d);background:#fff;border:1.5px solid var(--pink);border-radius:8px;padding:0 6px;margin:0 3px;vertical-align:2px;text-decoration:none}
+.fx.g{color:#0E7A5F;border-color:var(--ok)}
+.mcbtn .fx{margin-left:auto;align-self:center;flex:none;max-width:42%;white-space:normal}
 .fb{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:14px;display:none}
 .qcard.answered .fb{display:block}
 .fb.ok{background:var(--ok-l)} .fb.no{background:var(--no-l)}
@@ -762,6 +769,84 @@ const Q = {
 ]
 };
 
+/* ===== 오답 풀이 형광펜: [문제 속 문구, 작은 메모] (문구 순서대로) ===== */
+const FIX = {
+'03-01':[['무에서 유를 창조','✓'],['미래의 위험을 기꺼이 감수','✓ 예견된 위험(calculated risk)']],
+'03-02':[['오직 도전','도전·혁신·위험감수를 함께 → 단정 ✗']],
+'03-03':[['사업철학이나 점포의 운영방향','= 경영철학 ✓']],
+'03-04':[['분석하고 평가하는 능력','분석능력 ✓']],
+'03-05':[['가족같이','종업원 = 내부고객 ✓']],
+'03-06':[['추천을 하지 말아야','→ 해야 한다 (장기적 안목)']],
+'03-07':[['중소기업에 근무하던 경력자가 많다','교재 정답 X']],
+'03-08':[['계획적 독립형은','→ 실업 생계형']],
+'03-09':[['자신의 책임 하에','3M ✓']],
+'03-10':[['무점포형','→ SOHO형']],
+'03-11':[['창업으로 인정한다','→ 인정 ✗']],
+'03-12':[['어렵다','✓ 1억 미만이 90%']],
+'03-13':[['넓게','→ 좁게']],
+'03-14':[['다양화하고 있지 않다','→ 다양화하고 있다']],
+'03-15':[['가장 중요한 요소','✓']],
+'03-16':[['유행 업종을 좇아 창업하는 것이','→ 경력·적성이 더 안전']],
+'03-17':[['50%','→ 70%']],
+'03-18':[['완전경쟁시장','✓']],
+'03-19':[['없어도 된다','장점 ✓']],
+'03-20':[['대리점은','→ 독자점']],
+'03-21':[['마진율이 떨어지고','대리점 단점 ✓']],
+'03-22':[['대리점은','→ 프랜차이즈점']],
+'03-23':[['자본생산성','→ 노동생산성']],
+'03-24':[['3위(26%)','✓']],
+'03-25':[['혁신적이고 창의적인','✓']],
+'03-26':[['실업생계형','→ 외부강제형'],['외부강제형은','→ 실업생계형']],
+'03-27':[['성장기','→ 쇠퇴기']],
+'03-28':[['약 20%','→ 약 30% (3명 중 1명)']],
+'04-01':[['계획 - 설계 - 실행','✓']],
+'04-02':[['창업의 아이템을 선정하는 단계','→ 방향을 세우는 단계 (아이템 = 계획)']],
+'04-03':[['목표는','→ 목적'],['목적은','→ 목표']],
+'04-04':[['가장 먼저','✓ 정보수집·분석']],
+'04-05':[['과감히 다른 사업장','✓']],
+'04-06':[['첫 번째 단계가 아이템을 선정하는 일','⚠ 정답표 X']],
+'04-07':[['성공을 보장받을 수 있으며','→ 보장 ✗']],
+'04-08':[['업태는','→ 업종']],
+'04-09':[['업종은','→ 업태']],
+'04-10':[['업태는 영업이나 사업의 방식','✓']],
+'04-11':[['유망 아이템은','→ 성장 아이템']],
+'04-12':[['도입기 초기','→ 도입기 후반'],['성장기 중반','→ 성숙기 중반']],
+'04-13':[['성장기는','→ 성숙기'],['성숙기로 접어들','→ 쇠퇴기']],
+'04-14':[['결국 시장에서 사라지게','✓']],
+'04-15':[['수명주기가 긴','→ 짧은']],
+'04-16':[['꼭 실패하는 것도 아니다','✓']],
+'05-E01':[['무한책임','✓']],
+'05-E02':[['30일','→ 20일']],
+'05-E03':[['아이템 선정 → 사업계획 수립 → 인·허가 취득 → 사업자 등록 → 사업개시','✓ 아계인등개']],
+'05-E04':[['4,800만원 이상','✓ 일반과세자']],
+'05-E05':[['세금계산서를 발행할 수 있고','→ 발행 ✗'],['전액 공제','→ 15~40%만']],
+'05-E06':[['간이과세자가 될 수 없는','✓']],
+'05-E07':[['면세사업자','✓']],
+'05-E08':[['익금의 총액에서 손금의 총액을 뺀','→ 총수입금액 − 필요경비']],
+'05-E09':[['3천만원','✓ 1억 − 7천']],
+'05-E10':[['이중과세','✓']],
+'05-E11':[['법인세법','→ 소득세법'],['소득세법','→ 법인세법']],
+'05-E12':[['유한책임','→ 무한책임'],['물적회사','→ 인적회사']],
+'05-E13':[['유한책임사원과 무한책임사원','✓']],
+'05-E14':[['1주 1의결권','✓']],
+'05-E15':[['2인 이상 50인 이하','✓']],
+'05-E16':[['다수 공동기업','→ 소수'],['소수 공동기업','→ 다수']],
+'05-E17':[['낮다','→ 높다']],
+'05-E18':[['권리금','✓']],
+'05-E19':[['1898년 미국 GM','→ 1863년 싱거 (GM = 본격 출발)']],
+'05-E20':[['1979년 롯데리아','✓']],
+'05-E21':[['franchisee','→ franchiser'],['franchiser','→ franchisee']],
+'05-E22':[['가장 전형적인','✓']],
+'05-E23':[['다시 최종 가맹점을 모집','✓']],
+'05-E24':[['영업 노하우까지 패키지로','→ 노하우 ✗ (패키지 = 비즈니스형)']],
+'05-E25':[['수직적','→ 수평적']],
+'05-E26':[['5일 이상 먼저','✓']],
+'05-E27':[['1곳만','→ 3곳 이상']],
+'05-E28':[['로열티','→ 물류마진(81%)']],
+'05-E29':[['가격의 구속','✓ 구속조건부거래']],
+'05-E30':[['귀책사유','✓ 불공정 ✗']]
+};
+
 </script>
 <script>
 (function(){
@@ -942,6 +1027,20 @@ function toQ(part, r){
 }
 const QS = {}; Object.keys(Q).forEach(p => QS[p] = Q[p].map(r => toQ(p,r)));
 const isEst = q => q.n.startsWith('E');
+/* 문제 문장에 형광펜 + 작은 메모 */
+function markText(q){
+  const t = q.q, fx = (typeof FIX!=='undefined' && FIX[q.key]) || [];
+  let out = '', pos = 0;
+  fx.forEach(([ph, note]) => {
+    const i = t.indexOf(ph, pos); if (i < 0) return;
+    const ok = note.startsWith('✓');
+    out += esc(t.slice(pos, i)) + `<span class="mk ${ok?'good':'bad'}">${esc(ph)}</span><span class="fx ${ok?'g':''}">${esc(note)}</span>`;
+    pos = i + ph.length;
+  });
+  out += esc(t.slice(pos));
+  if (q.ty === 'mc') out = out.replace(/(아닌 것은|벗어난 것은|벗어 난 것은|벗어나는 것은|틀린 것은|거리가 먼 것은|속하지 않는 것은|해당하지 않는 것은)/, '<span class="mk">$1</span>');
+  return out;
+}
 let Z = null;
 
 function renderQuizHome(v){
@@ -993,6 +1092,14 @@ function answer(q, a){
   ok ? wrong.delete(q.key) : wrong.add(q.key); LS.set('ske_wrong',[...wrong]);
   card.classList.add('answered');
   v.querySelectorAll('[data-a]').forEach(b => { if (b.dataset.a===String(q.a)) b.classList.add('right'); else if (b.dataset.a===a) b.classList.add('wrong'); });
+  if (!ok) {
+    v.querySelector('.qq').innerHTML = markText(q);
+    if (q.ty === 'mc') {
+      const rb = v.querySelector(`[data-a="${q.a}"] span`), wb = v.querySelector(`[data-a="${a}"] span`);
+      if (rb) { rb.innerHTML = `<span class="mk good">${esc(q.o[q.a-1])}</span>`; rb.insertAdjacentHTML('afterend', `<span class="fx g">정답${q.ex?' · '+esc(plain(q.ex)):''}</span>`); }
+      if (wb) { wb.innerHTML = `<span class="mk bad">${esc(q.o[a-1])}</span>`; wb.insertAdjacentHTML('afterend', '<span class="fx" style="white-space:nowrap">내 답 ✗</span>'); }
+    }
+  }
   const ans = q.ty==='ox' ? q.a : CIRC[q.a-1];
   const fb = v.querySelector('#fb');
   fb.className = 'fb ' + (ok?'ok':'no');
@@ -1007,7 +1114,7 @@ function drawResult(){
   let h = `<div class="qcard result"><div class="pg">${esc(Z.title)}</div><div class="big">${ok} / ${list.length}</div><p>${ok===list.length?'완벽해요!':'틀린 문제만 한 번 더 보면 돼요.'}</p><div class="qnav" style="justify-content:center;flex-wrap:wrap">${wl.length?'<button class="btn" data-retry>틀린 것만 다시</button>':''}<button class="btn ghost" data-home>처음으로</button></div></div>`;
   if (wl.length) {
     h += `<h3 style="font-family:var(--head);font-weight:400;margin:22px 0 8px">오답 정리</h3>`;
-    wl.forEach(q => { h += `<div class="oxline open" style="margin-bottom:8px;background:#fff;border:1px solid var(--line)"><span class="tag">${q.part}장 ${isEst(q)?'예상':'Q'+q.n}</span>${esc(q.q)}<div class="oxans"><span class="badge ${q.ty==='ox'&&q.a==='X'?'x':'o'}">${q.ty==='ox'?q.a:CIRC[q.a-1]}</span> ${q.ty==='mc'?esc(q.o[q.a-1])+' · ':''}${fmt(q.ex||'')} ${pg(q.p)}</div></div>`; });
+    wl.forEach(q => { h += `<div class="oxline open" style="margin-bottom:8px;background:#fff;border:1px solid var(--line)"><span class="tag">${q.part}장 ${isEst(q)?'예상':'Q'+q.n}</span>${markText(q)}<div class="oxans"><span class="badge ${q.ty==='ox'&&q.a==='X'?'x':'o'}">${q.ty==='ox'?q.a:CIRC[q.a-1]}</span> ${q.ty==='mc'?esc(q.o[q.a-1])+' · ':''}${fmt(q.ex||'')} ${pg(q.p)}</div></div>`; });
   }
   v.innerHTML = h;
   const r = v.querySelector('[data-retry]'); if (r) r.onclick = () => startQuiz(wl, v, '틀린 문제 다시');

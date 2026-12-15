@@ -176,6 +176,20 @@ function toQ(part, r){
 }
 const QS = {}; Object.keys(Q).forEach(p => QS[p] = Q[p].map(r => toQ(p,r)));
 const isEst = q => q.n.startsWith('E');
+/* 문제 문장에 형광펜 + 작은 메모 */
+function markText(q){
+  const t = q.q, fx = (typeof FIX!=='undefined' && FIX[q.key]) || [];
+  let out = '', pos = 0;
+  fx.forEach(([ph, note]) => {
+    const i = t.indexOf(ph, pos); if (i < 0) return;
+    const ok = note.startsWith('✓');
+    out += esc(t.slice(pos, i)) + `<span class="mk ${ok?'good':'bad'}">${esc(ph)}</span><span class="fx ${ok?'g':''}">${esc(note)}</span>`;
+    pos = i + ph.length;
+  });
+  out += esc(t.slice(pos));
+  if (q.ty === 'mc') out = out.replace(/(아닌 것은|벗어난 것은|벗어 난 것은|벗어나는 것은|틀린 것은|거리가 먼 것은|속하지 않는 것은|해당하지 않는 것은)/, '<span class="mk">$1</span>');
+  return out;
+}
 let Z = null;
 
 function renderQuizHome(v){
@@ -227,6 +241,14 @@ function answer(q, a){
   ok ? wrong.delete(q.key) : wrong.add(q.key); LS.set('ske_wrong',[...wrong]);
   card.classList.add('answered');
   v.querySelectorAll('[data-a]').forEach(b => { if (b.dataset.a===String(q.a)) b.classList.add('right'); else if (b.dataset.a===a) b.classList.add('wrong'); });
+  if (!ok) {
+    v.querySelector('.qq').innerHTML = markText(q);
+    if (q.ty === 'mc') {
+      const rb = v.querySelector(`[data-a="${q.a}"] span`), wb = v.querySelector(`[data-a="${a}"] span`);
+      if (rb) { rb.innerHTML = `<span class="mk good">${esc(q.o[q.a-1])}</span>`; rb.insertAdjacentHTML('afterend', `<span class="fx g">정답${q.ex?' · '+esc(plain(q.ex)):''}</span>`); }
+      if (wb) { wb.innerHTML = `<span class="mk bad">${esc(q.o[a-1])}</span>`; wb.insertAdjacentHTML('afterend', '<span class="fx" style="white-space:nowrap">내 답 ✗</span>'); }
+    }
+  }
   const ans = q.ty==='ox' ? q.a : CIRC[q.a-1];
   const fb = v.querySelector('#fb');
   fb.className = 'fb ' + (ok?'ok':'no');
@@ -241,7 +263,7 @@ function drawResult(){
   let h = `<div class="qcard result"><div class="pg">${esc(Z.title)}</div><div class="big">${ok} / ${list.length}</div><p>${ok===list.length?'완벽해요!':'틀린 문제만 한 번 더 보면 돼요.'}</p><div class="qnav" style="justify-content:center;flex-wrap:wrap">${wl.length?'<button class="btn" data-retry>틀린 것만 다시</button>':''}<button class="btn ghost" data-home>처음으로</button></div></div>`;
   if (wl.length) {
     h += `<h3 style="font-family:var(--head);font-weight:400;margin:22px 0 8px">오답 정리</h3>`;
-    wl.forEach(q => { h += `<div class="oxline open" style="margin-bottom:8px;background:#fff;border:1px solid var(--line)"><span class="tag">${q.part}장 ${isEst(q)?'예상':'Q'+q.n}</span>${esc(q.q)}<div class="oxans"><span class="badge ${q.ty==='ox'&&q.a==='X'?'x':'o'}">${q.ty==='ox'?q.a:CIRC[q.a-1]}</span> ${q.ty==='mc'?esc(q.o[q.a-1])+' · ':''}${fmt(q.ex||'')} ${pg(q.p)}</div></div>`; });
+    wl.forEach(q => { h += `<div class="oxline open" style="margin-bottom:8px;background:#fff;border:1px solid var(--line)"><span class="tag">${q.part}장 ${isEst(q)?'예상':'Q'+q.n}</span>${markText(q)}<div class="oxans"><span class="badge ${q.ty==='ox'&&q.a==='X'?'x':'o'}">${q.ty==='ox'?q.a:CIRC[q.a-1]}</span> ${q.ty==='mc'?esc(q.o[q.a-1])+' · ':''}${fmt(q.ex||'')} ${pg(q.p)}</div></div>`; });
   }
   v.innerHTML = h;
   const r = v.querySelector('[data-retry]'); if (r) r.onclick = () => startQuiz(wl, v, '틀린 문제 다시');
